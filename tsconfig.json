@@ -1,11 +1,20 @@
 {
   "compilerOptions": {
+    /* ---- Core Settings ---- */
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
+    "types": [
+      "react",
+      "react-dom"
+    ],
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -13,22 +22,31 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
+    /* ---- Path & Alias Setup ---- */
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
+    /* ---- Next.js Plugin ---- */
     "plugins": [
       {
         "name": "next"
       }
-    ],
-    "paths": {
-      "@/*": ["./*"]
-    }
+    ]
   },
+  /* ---- Included Files ---- */
   "include": [
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    ".next\\dev/types/**/*.ts",
+    ".next\\dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  /* ---- Excluded Files ---- */
+  "exclude": [
+    "node_modules"
+  ]
 }
