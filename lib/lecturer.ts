@@ -1,6 +1,6 @@
-import axios from "axios";
+import api from "./api";
 
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL = ""; // Base URL is already configured in api.ts
 
 export interface Lecturer {
   id: number;
@@ -29,7 +29,7 @@ export interface LecturerResponse {
 /* ----------------------- API METHODS ----------------------- */
 
 export async function getLecturers(page = 1, search = "") {
-  const { data } = await axios.get(`${API_URL}/lecturers`, {
+  const { data } = await api.get(`/lecturers`, {
     params: { page, search },
   });
   return data;
@@ -39,7 +39,7 @@ export async function getLecturers(page = 1, search = "") {
  * ➕ Add new lecturer
  */
 export async function addLecturer(payload: Partial<Lecturer>) {
-  const { data } = await axios.post(`${API_URL}/lecturers`, payload);
+  const { data } = await api.post(`/lecturers`, payload);
   return data;
 }
 
@@ -47,7 +47,7 @@ export async function addLecturer(payload: Partial<Lecturer>) {
  * ✏️ Update lecturer details
  */
 export async function updateLecturer(id: number, payload: Partial<Lecturer>) {
-  const { data } = await axios.patch(`${API_URL}/lecturers/${id}`, payload);
+  const { data } = await api.patch(`/lecturers/${id}`, payload);
   return data;
 }
 
@@ -55,6 +55,6 @@ export async function updateLecturer(id: number, payload: Partial<Lecturer>) {
  * ❌ Delete lecturer
  */
 export async function deleteLecturer(id: number) {
-  const { data } = await axios.delete(`${API_URL}/lecturers/${id}`);
+  const { data } = await api.delete(`/lecturers/${id}`);
   return data;
 }

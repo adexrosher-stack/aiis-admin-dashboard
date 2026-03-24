@@ -48,14 +48,7 @@ export default function SettingsPage() {
 
             <TabsContent value="account">
               {/* TEMP FIX — Replace with real admin data later */}
-              <AccountTab
-                adminInfo={{
-                  name: "",
-                  email: "",
-                  role: "",
-                  phone: "",
-                }}
-              />
+              <AccountTab />
             </TabsContent>
 
             <TabsContent value="notifications">

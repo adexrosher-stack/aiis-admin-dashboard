@@ -1,7 +1,7 @@
 import axiosBase from "./axios";
 
 export async function login(email: string, password: string) {
-  // 🔴 REQUIRED for Sanctum
+ 
   await axiosBase.get("/sanctum/csrf-cookie");
 
   // login request

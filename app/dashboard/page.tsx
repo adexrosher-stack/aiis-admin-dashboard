@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
-import api from "@/lib/api";
+import { getCurrentAdmin } from "@/lib/admin";
+import axiosBase from "@/lib/axios";
 
 import {
   ResponsiveContainer,
@@ -119,26 +120,57 @@ export default function DashboardPage() {
     let mounted = true;
 
     const load = async () => {
+      // Prevent multiple loads
+      if (!mounted) return;
+      
+      console.log("Dashboard: NEW CODE LOADING - This should appear!");
+      
       try {
-        const token = localStorage.getItem("admin_token");
-        if (!token) {
-          router.push("/login");
-          return;
+        console.log("Dashboard: Loading data...");
+        
+        // Test with token authentication
+        console.log("Dashboard: Testing token authentication...");
+        try {
+          const testRes = await axiosBase.get("/api/dashboard/summary");
+          console.log("Dashboard: Token auth successful", testRes.data);
+          setSummary(testRes.data.data);
+        } catch (testErr) {
+          console.log("Dashboard: Token auth failed", (testErr as any)?.response?.status, (testErr as any)?.response?.statusText);
+          throw testErr;
+        }
+        
+        // Only try recent if summary worked
+        try {
+          const recentRes = await axiosBase.get("/api/dashboard/recent");
+          console.log("Dashboard: Recent data successful", recentRes.data);
+          setRecent(recentRes.data.data);
+        } catch (recentErr) {
+          console.log("Dashboard: Recent data failed", (recentErr as any)?.response?.status, (recentErr as any)?.response?.statusText);
+          // Don't throw, just continue without recent data
         }
 
-        api.defaults.headers.common.Authorization = `Bearer ${token}`;
-
-        const [summaryRes, recentRes] = await Promise.all([
-          api.get("/dashboard/summary"),
-          api.get("/dashboard/recent"),
-        ]);
-
-        if (!mounted) return;
-
-        setSummary(summaryRes.data.data);
-        setRecent(recentRes.data.data);
       } catch (err) {
-        router.push("/login");
+        console.error("Dashboard error details:", {
+          message: (err as any).message,
+          status: (err as any)?.response?.status,
+          statusText: (err as any)?.response?.statusText,
+          data: (err as any)?.response?.data,
+          config: (err as any)?.config,
+          // Check if cookies are being sent
+          withCredentials: (err as any)?.config?.withCredentials,
+          // Check what cookies are available
+          documentCookie: typeof document !== 'undefined' ? document.cookie : 'N/A',
+          // Check request headers
+          headers: (err as any)?.config?.headers
+        });
+        
+        // If we get 401, redirect to login
+        if ((err as any)?.response?.status === 401) {
+          console.log("Dashboard: 401 Unauthorized - redirecting to login");
+          router.push("/login");
+          return;
+        } 
+        console.log("Dashboard: Non-401 error - not redirecting");
       } finally {
         if (mounted) setLoading(false);
       }

@@ -86,6 +86,12 @@ export default function ApplicationsPage() {
     await fetchApplications()
     setIsDetailsOpen(false)
   }
+  const handleDelete = async (id: number) => {
+  await api.delete(`/admin/applies/${id}`)
+  await fetchApplications()
+  setIsDetailsOpen(false)
+}
+
 
   /* ---------------- Filters ---------------- */
   const filteredApplications = applications.filter((app) => {
@@ -227,7 +233,7 @@ export default function ApplicationsPage() {
                         {app.status}
                       </Badge>
                     </TableCell>
-                    <TableCell>{new Date(app.submitted_at).toLocaleDateString()}</TableCell>
+                    <TableCell>{app.submitted_at ? new Date(app.submitted_at).toLocaleDateString() : "-"}</TableCell>
                     <TableCell className="text-right">
                       <Button
                         variant="outline"
@@ -255,6 +261,7 @@ export default function ApplicationsPage() {
         onApprove={handleApprove}
         onWaitlist={handleWaitlist}
         onReject={handleReject}
+        onDelete={handleDelete}
       />
     </div>
   )

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   Eye,
   Pencil,
@@ -34,11 +34,11 @@ export default function StudentTable() {
   // Dropdown menu state
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
 
-  const [filters, setFilters] = useState<StudentFilters>({
+  const filters = useMemo<StudentFilters>(() => ({
     search: "",
     page: 1,
     per_page: 10,
-  });
+  }), []);
 
   useEffect(() => {
     fetchStudents();

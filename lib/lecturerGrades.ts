@@ -1,7 +1,4 @@
-import axios, { AxiosResponse } from "axios";
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api";
+import api from "./api";
 
 /* -----------------------------------------------------------
    🔹 Shared Type Definitions
@@ -71,15 +68,12 @@ export async function getLecturerCourses(
   lecturerId: number
 ): Promise<ApiResponse<{ courses: LecturerCourse[] }>> {
   try {
-    const res: AxiosResponse<ApiResponse<{ courses: LecturerCourse[] }>> =
-      await axios.get(`${API_BASE}/grades/lecturer/${lecturerId}/courses`); // ✅ fixed to match backend route
+    const res = await api.get(`/grades/lecturer/${lecturerId}/courses`);
 
     return res.data;
   } catch (err) {
     const message =
-      err instanceof Error
-        ? err.message
-        : "Failed to fetch lecturer courses";
+      err instanceof Error ? err.message : "Failed to load courses";
     return { success: false, message };
   }
 }
@@ -88,11 +82,10 @@ export async function getLecturerCourses(
  * Get all students enrolled in a specific course
  */
 export async function getCourseStudents(
-  courseId: string // ✅ define properly
+  courseId: string
 ): Promise<ApiResponse<{ students: StudentInCourse[] }>> {
   try {
-    const res: AxiosResponse<ApiResponse<{ students: StudentInCourse[] }>> =
-      await axios.get(`${API_BASE}/grades/courses/${courseId}/students`); // ✅ correct variable
+    const res = await api.get(`/grades/courses/${courseId}/students`);
 
     return res.data;
   } catch (err) {
@@ -115,8 +108,8 @@ export async function assignGrade(
   semester: string
 ): Promise<ApiResponse<null>> {
   try {
-    const res: AxiosResponse<ApiResponse<null>> = await axios.post(
-      `${API_BASE}/grades/lecturer/${lecturerId}/courses/${courseCode}/students/${studentId}/assign-grade`,
+    const res = await api.post(
+      `/grades/lecturer/${lecturerId}/courses/${courseCode}/students/${studentId}/assign-grade`,
       {
         grade,
         academic_year,
@@ -141,9 +134,9 @@ export async function updateGrade(
   grade: string
 ): Promise<ApiResponse<null>> {
   try {
-    const res: AxiosResponse<ApiResponse<null>> = await axios.post(
-      `${API_BASE}/students/${studentId}/update-grade`,
-      { course_code: courseCode, grade } // ✅ backend likely uses code not id
+    const res = await api.post(
+      `/students/${studentId}/update-grade`,
+      { course_code: courseCode, grade }
     );
     return res.data;
   } catch (err) {
@@ -157,10 +150,9 @@ export async function getGradeHistory(
   courseId: string
 ): Promise<ApiResponse<GradeHistoryEntry[]>> {
   try {
-    const res: AxiosResponse<ApiResponse<GradeHistoryEntry[]>> =
-      await axios.get(
-        `${API_BASE}/grades/history/${studentId}/course/${courseId}`
-      );
+    const res = await api.get(
+      `/grades/history/${studentId}/course/${courseId}`
+    );
 
     return res.data;
   } catch (err) {

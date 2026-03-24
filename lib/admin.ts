@@ -1,11 +1,8 @@
-import axios from "axios";
-import api from "./api";
-import { setAuthToken } from "@/lib/api";
+import axiosBase from "./api"; // Import the customized Axios instance with CSRF and session config
 
 /* =======================
    Types
 ======================= */
-
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
@@ -22,66 +19,65 @@ export interface LoginPayload {
   password: string;
 }
 
-/* =======================
-   CSRF (Sanctum)
-======================= */
-
+/**
+ * Get CSRF token for XSRF cookie and session cookies.
+ * This is required for making authenticated requests.
+ */
 export const getCsrfCookie = async (): Promise<void> => {
-  // IMPORTANT: csrf-cookie is NOT under /api
-  await api.get("http://127.0.0.1:8000/sanctum/csrf-cookie");
+  await axiosBase.get("/sanctum/csrf-cookie"); // Use the `axiosBase` instance here
 };
 
-/* =======================
-   AUTH (SESSION BASED)
-======================= */
-
-export const adminLogin = async (
-  payload: LoginPayload
-): Promise<AdminUser> => {
-  const res = await api.post("/login", payload);
-
-  const token: string = res.data.token;
-
-  localStorage.setItem("admin_token", token);
-  setAuthToken(token);
-
-  return res.data.admin as AdminUser;
-};
-
-
-
-export const adminLogout = async (): Promise<void> => {
-  await api.post("/logout"); // → /api/logout ✅
-};
-
-
-
-export const getCurrentAdmin = async () => {
-  const token = localStorage.getItem("admin_token");
-
-  if (!token) {
-    throw new Error("NO_TOKEN");
+/**
+ * Admin login using email and password - calls Laravel directly
+ */
+export const adminLogin = async (credentials: { email: string; password: string }) => {
+  // Skip CSRF for login - Laravel will handle session automatically
+  const res = await axiosBase.post("/login", credentials);
+  const { token, admin } = res.data;
+  
+  // Store token in localStorage
+  if (token) {
+    localStorage.setItem('admin_token', token);
   }
+  
+  return { admin };
+};
 
-  setAuthToken(token);
+/**
+ * Admin logout - calls Laravel directly
+ */
+export const adminLogout = async (): Promise<void> => {
+  await axiosBase.post("/logout"); // Call Laravel directly
+  // Clear token from localStorage
+  localStorage.removeItem('admin_token');
+  // Optional: Handle redirection after logout, e.g., window.location.href = "/login"
+};
 
-  const res = await api.get("/me");
+/**
+ * Get the current logged-in admin user - calls Laravel directly
+ */
+export const getCurrentAdmin = async (): Promise<any> => {
+  const res = await axiosBase.get("/admin/account"); // Call Laravel directly
   return res.data.data;
 };
 
-// ✅ FORGOT PASSWORD
+/**
+ * Request password reset link
+ */
 export const forgotPassword = async (email: string): Promise<void> => {
-  await getCsrfCookie();
-  await api.post("/forgot-password", { email });
+  await getCsrfCookie(); // Get CSRF token before making POST request
+  await axiosBase.post("/forgot-password", { email }); // Using the `axiosBase` instance here
 };
 
+/**
+ * Reset the admin password
+ */
 export const resetPassword = async (data: {
   token: string;
   email: string;
   password: string;
   password_confirmation: string;
-}) => {
-  return api.post("/reset-password", data);
+}): Promise<any> => {
+  await getCsrfCookie(); // Get CSRF token before making POST request
+  return axiosBase.post("/reset-password", data); // Using the `axiosBase` instance here
 };
-
-

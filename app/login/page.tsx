@@ -22,6 +22,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [authChecking, setAuthChecking] = useState(false); // new: prevents flash
 
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState("");
@@ -31,35 +32,58 @@ export default function LoginPage() {
 
   /* ---------------- LOGIN ---------------- */
   async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    setIsLoading(true);
+  e.preventDefault();  // Prevents default form submission behavior
 
-    try {
-      await adminLogin({ email, password });
+  console.log("Form submission started");  // Debugging log
 
-      // ✅ MUST GO TO DASHBOARD
-      router.replace("/dashboard");
-    } catch (err: unknown) {
-      const error = err as {
-        response?: {
-          data?: {
-            message?: string;
-            errors?: Record<string, string[]>;
-          };
+  setError("");  // Reset error message
+  setIsLoading(true);  // Show loading state
+
+  try {
+    console.log("Calling adminLogin...");
+
+    // Attempt login
+    await adminLogin({ email, password });
+
+    console.log("Login successful");  // Debugging log
+
+    // Show loading overlay while we transition
+    setAuthChecking(true);  // Set auth checking to true
+
+    // Redirect after successful login
+    console.log("Redirecting to dashboard...");
+    router.push("/dashboard");  // Using client-side navigation
+    
+  } catch (err: unknown) {
+    console.log("Login error:", err);  // Debugging log to catch errors
+
+    const axiosError = err as {
+      response?: {
+        status?: number;
+        data?: {
+          message?: string;
+          errors?: Record<string, string[]>;
         };
       };
+    };
 
-      if (error?.response?.data?.errors) {
-        const messages = Object.values(error.response.data.errors).flat();
-        setError(messages[0] || "Invalid email or password");
-      } else {
-        setError(error?.response?.data?.message || "Invalid email or password");
-      }
-    } finally {
-      setIsLoading(false);
+    // Handle error responses from the API
+    if (axiosError?.response?.status === 401) {
+      setError("Invalid email or password. Please try again.");
+    } else if (axiosError?.response?.status === 422 && axiosError.response.data?.errors) {
+      const messages = Object.values(axiosError.response.data.errors).flat();
+      setError(messages[0] || "Validation error – check your input.");
+    } else if (axiosError?.response?.data?.message) {
+      setError(axiosError.response.data.message);
+    } else {
+      setError("Something went wrong. Please check your connection and try again.");
     }
+  } finally {
+    setIsLoading(false);  // Reset loading state once request completes
+    setAuthChecking(false); // Ensure UI recovers if redirect doesn't happen
+    console.log("Form submission complete");  // Debugging log
   }
+}
 
   /* ---------------- FORGOT PASSWORD ---------------- */
   async function handleForgotPassword(e: React.FormEvent) {
@@ -89,7 +113,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-white px-4 py-12 relative">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-6">
@@ -115,6 +139,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                disabled={isLoading || authChecking}
               />
             </div>
 
@@ -129,6 +154,7 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   className="pr-10"
+                  disabled={isLoading || authChecking}
                 />
 
                 <button
@@ -136,15 +162,43 @@ export default function LoginPage() {
                   onClick={() => setShowPassword((s) => !s)}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
                   aria-label={showPassword ? "Hide password" : "Show password"}
+                  disabled={isLoading || authChecking}
                 >
                   {showPassword ? (
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-7 0-11-7-11-7a18.728 18.728 0 012.223-3.163M6.2 6.2A9.966 9.966 0 0112 5c7 0 11 7 11 7a18.727 18.727 0 01-2.075 2.987M3 3l18 18" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M13.875 18.825A10.05 10.05 0 0112 19c-7 0-11-7-11-7a18.728 18.728 0 012.223-3.163M6.2 6.2A9.966 9.966 0 0112 5c7 0 11 7 11 7a18.727 18.727 0 01-2.075 2.987M3 3l18 18"
+                      />
                     </svg>
                   ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                      />
                     </svg>
                   )}
                 </button>
@@ -156,6 +210,7 @@ export default function LoginPage() {
                   onClick={() => setForgotPasswordOpen(true)}
                   className="text-sm font-medium hover:underline"
                   style={{ color: DARK_ORANGE }}
+                  disabled={isLoading || authChecking}
                 >
                   Forgot Password?
                 </button>
@@ -170,7 +225,7 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || authChecking}
               className="w-full h-12 rounded-lg font-semibold text-white"
               style={{ backgroundColor: DARK_ORANGE }}
             >
@@ -215,6 +270,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => setForgotPasswordOpen(false)}
                 className="px-4 py-2 border rounded-lg"
+                disabled={forgotPasswordLoading || forgotPasswordSuccess}
               >
                 Cancel
               </button>
@@ -230,6 +286,16 @@ export default function LoginPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Full-screen loading overlay during auth transition */}
+      {(isLoading || authChecking) && (
+        <div className="fixed inset-0 bg-white/80 flex items-center justify-center z-50">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
+            <p className="text-lg font-medium text-gray-700">Authenticating...</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -24,6 +24,7 @@ interface Props {
   onApprove: (id: number) => void
   onWaitlist: (id: number) => void
   onReject: (id: number, reason: string) => void
+  onDelete: (id: number) => void
 }
 
 export function ApplicationDetailsModal({
@@ -33,6 +34,7 @@ export function ApplicationDetailsModal({
   onApprove,
   onWaitlist,
   onReject,
+  onDelete,
 }: Props) {
   const [rejectionReason, setRejectionReason] = useState("")
 
@@ -200,17 +202,41 @@ export function ApplicationDetailsModal({
         </div>
 
         {/* FOOTER */}
-        <DialogFooter className="px-6 py-4 bg-muted/50 flex justify-between">
-          <Button variant="outline" asChild className="flex items-center gap-2">
-            <a href={`mailto:${application.email}?subject=Regarding Your Application`}>
-              <Mail className="h-4 w-4" /> Contact Applicant
-            </a>
-          </Button>
+       <DialogFooter className="px-6 py-4 bg-muted/50 flex justify-between">
+  {/* LEFT SIDE */}
+  <div className="flex gap-2">
+    <Button
+      variant="destructive"
+      onClick={() => {
+        if (confirm("Are you sure you want to delete this application? This can be restored later.")) {
+          onDelete(application.id)
+        }
+      }}
+    >
+      <XCircle className="h-4 w-4 mr-2" />
+      Delete Application
+    </Button>
 
-          <Button variant="outline" onClick={onClose}>
-            Close
-          </Button>
-        </DialogFooter>
+   <Button variant="outline" asChild className="flex items-center gap-2">
+  <a
+    href={`mailto:${application.email}?subject=${encodeURIComponent(
+      "Regarding Your Application"
+    )}&body=${encodeURIComponent(
+      `Hello ${application.first_name},\n\nWe are contacting you regarding your application for ${application.program}.\n\nBest regards,\nAdmissions Office`
+    )}`}
+  >
+    <Mail className="h-4 w-4" /> Contact Applicant
+  </a>
+</Button>
+
+  </div>
+
+  {/* RIGHT SIDE */}
+  <Button variant="outline" onClick={onClose}>
+    Close
+  </Button>
+</DialogFooter>
+
       </DialogContent>
     </Dialog>
   )
@@ -248,6 +274,6 @@ function EmptyState({ text }: { text: string }) {
   )
 }
 
-function formatDate(date?: string) {
+function formatDate(date?: string | null) {
   return date ? new Date(date).toLocaleDateString() : "-"
 }

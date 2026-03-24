@@ -1,7 +1,9 @@
 "use client";
 
+export const dynamic = "force-dynamic";
+
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Search, BookOpenCheck } from "lucide-react";
 import toast from "react-hot-toast";
 import CourseList from "./components/CourseList";
@@ -11,9 +13,7 @@ import type { Course, StudentInCourse } from "@/lib/lecturerGrades";
 
 export default function GradesPage() {
   const router = useRouter();
-  const params = useSearchParams();
-  const lecturerIdParam = params.get("lecturerId");
-  const lecturerId = lecturerIdParam ? Number(lecturerIdParam) : NaN;
+  const [lecturerId, setLecturerId] = useState<number>(NaN);
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
@@ -25,18 +25,22 @@ export default function GradesPage() {
   const [gradeFilter, setGradeFilter] = useState("");
 
   useEffect(() => {
-    if (!lecturerIdParam || isNaN(lecturerId)) {
+    const params = new URLSearchParams(window.location.search);
+    const param = params.get("lecturerId");
+    const id = param ? Number(param) : NaN;
+    if (!param || isNaN(id)) {
       toast.error("Invalid lecturer ID");
       router.push("/admin/lecturers");
       return;
     }
-    void fetchCourses();
-  }, [lecturerIdParam]);
+    setLecturerId(id);
+    void fetchCourses(id);
+  }, []);
 
-  const fetchCourses = async () => {
+  const fetchCourses = async (id: number) => {
     try {
       setLoadingCourses(true);
-      const res = await getLecturerCourses(lecturerId);
+      const res = await getLecturerCourses(id);
       if (res.success && res.data?.courses) setCourses(res.data.courses);
       else toast.error(res.message || "Failed to load courses");
     } catch {

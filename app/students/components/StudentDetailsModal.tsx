@@ -92,7 +92,7 @@ export default function StudentDetailsModal({
         setGpa(calculateGPA(mappedCourses));
       }
     })();
-  }, [open, tab, studentId]);
+  }, [open, studentId]); // Remove 'tab' from dependencies to prevent infinite loop
 
   if (!open || loading || !student) return null;
 

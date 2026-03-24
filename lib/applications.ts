@@ -23,6 +23,36 @@ export interface Notification {
   created_at: string;
 }
 
+/* ---------- Application UI type ---------- */
+
+export interface Application {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone?: string | null;
+  gender?: string | null;
+  campus?: string | null;
+  program?: string | null;
+  status: "pending" | "approved" | "rejected" | "waitlist" | string;
+  submitted_at?: string | null;
+  educations?: {
+    institution: string;
+    degree: string;
+    field_of_study?: string | null;
+    gpa?: string | null;
+  }[];
+  documents?: {
+    name: string;
+    url?: string | null;
+  }[];
+  references?: {
+    name: string;
+    email?: string | null;
+    relationship?: string | null;
+  }[];
+}
+
 /* ---------- Mapper ---------- */
 
 const mapNotification = (n: ApiNotification): Notification => ({

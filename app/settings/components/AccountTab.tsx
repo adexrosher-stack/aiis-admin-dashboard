@@ -61,10 +61,9 @@ export default function AccountTab() {
 
     try {
       const res = await updateAdminPhoto(file);
-      setFormData((prev) => ({
-        ...prev,
-        photo_url: res.photo_url,
-      }));
+      // Refetch admin data to get the latest photo URL
+      const updatedData = await fetchAdminInfo();
+      setFormData(updatedData);
       toast.success("Photo updated");
     } catch {
       toast.error("Photo upload failed");
@@ -86,8 +85,9 @@ export default function AccountTab() {
           <div className="relative w-24 h-24 rounded-full overflow-hidden bg-slate-200">
             <Image
               src={
-                formData.photo_url ||
-                "/placeholder.svg?height=96&width=96&text=ET"
+                formData.photo_url 
+                  ? `${formData.photo_url}?t=${Date.now()}`
+                  : `https://ui-avatars.com/api/?name=${encodeURIComponent(formData.name || 'Admin')}&background=e2e8f0&color=64748b&size=96`
               }
               alt="Profile"
               fill

@@ -1,16 +1,15 @@
 "use client";
 
-import { useSearchParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 import { resetPassword } from "@/lib/admin";
 import { Input } from "@/components/ui/input";
 
 const DARK_ORANGE = "#EA580C";
 
 export default function ResetPasswordPage() {
-  const params = useSearchParams();
-  const token = params.get("token");
-  const email = params.get("email");
+const [token, setToken] = useState<string | null>(null);
+const [email, setEmail] = useState<string | null>(null);
 
   const router = useRouter();
 
@@ -63,6 +62,21 @@ export default function ResetPasswordPage() {
       setLoading(false);
     }
   }
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setToken(params.get("token"));
+    setEmail(params.get("email"));
+  }, []);
+if (!token || !email) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <p className="text-sm text-gray-500">
+        Validating reset link…
+      </p>
+    </div>
+  );
+}
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">

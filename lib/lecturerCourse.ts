@@ -1,7 +1,4 @@
-import axios, { AxiosResponse } from "axios";
-
-const API_BASE: string =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api";
+import api from "./api";
 
 /* -------------------- Types -------------------- */
 
@@ -30,8 +27,7 @@ export async function getCourseLecturers(
   courseId: number | string
 ): Promise<ApiResponse<{ lecturers: CourseLecturer[] }>> {
   try {
-    const res: AxiosResponse<ApiResponse<{ lecturers: CourseLecturer[] }>> =
-      await axios.get(`${API_BASE}/courses/${courseId}/lecturers`);
+    const res = await api.get(`/courses/${courseId}/lecturers`);
 
     return res.data;
   } catch (error) {
@@ -48,8 +44,7 @@ export async function getLecturerCourses(
   lecturerId: number | string
 ): Promise<ApiResponse<{ courses: unknown[] }>> {
   try {
-    const res: AxiosResponse<ApiResponse<{ courses: unknown[] }>> =
-      await axios.get(`${API_BASE}/lecturers/${lecturerId}/courses`);
+    const res = await api.get(`/lecturers/${lecturerId}/courses`);
 
     return res.data;
   } catch (error) {
@@ -69,8 +64,8 @@ export async function assignLecturersToCourse(
   semester: string
 ): Promise<ApiResponse<null>> {
   try {
-    const res: AxiosResponse<ApiResponse<null>> = await axios.post(
-      `${API_BASE}/courses/${courseId}/assign-lecturers`,
+    const res = await api.post(
+      `/courses/${courseId}/assign-lecturers`,
       {
         lecturer_ids: lecturerIds,
         academic_year: academicYear,
@@ -93,8 +88,8 @@ export async function setDefaultLecturer(
   lecturerId: number
 ): Promise<ApiResponse<null>> {
   try {
-    const res: AxiosResponse<ApiResponse<null>> = await axios.post(
-      `${API_BASE}/courses/${courseId}/set-default-lecturer`,
+    const res = await api.post(
+      `/courses/${courseId}/set-default-lecturer`,
       { lecturer_id: lecturerId }
     );
     return res.data;

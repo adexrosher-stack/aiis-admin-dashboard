@@ -20,6 +20,29 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Environment Variables
+
+Create a `.env.local` file in the root directory with the following variables:
+
+```env
+# Laravel Backend URL
+LARAVEL_URL=http://localhost:8000
+
+# For production, use your actual Laravel domain:
+# LARAVEL_URL=https://your-laravel-domain.com
+
+# Optional: Override API URL for all frontend services
+NEXT_PUBLIC_API_URL=http://localhost:8000/api
+```
+
+### Authentication Setup
+
+This admin dashboard uses cookie-based authentication with Laravel. Make sure:
+
+1. Your Laravel backend is running on the specified `LARAVEL_URL`
+2. Laravel's session configuration is set up for web middleware
+3. CORS is properly configured to allow credentials from your frontend
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
